@@ -1,33 +1,39 @@
 import 'package:flutter/material.dart';
+import '../data/event_storage.dart';
 
-class ReminderPage extends StatefulWidget {
-  const ReminderPage({super.key});
-
-  @override
-  State<ReminderPage> createState() => _ReminderPageState();
-}
-
-class _ReminderPageState extends State<ReminderPage> {
-  final TextEditingController reminderController = TextEditingController();
+class ReminderPage extends StatelessWidget {
+  ReminderPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Set Reminder")),
+      appBar: AppBar(title: const Text('Pengingat')),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: reminderController,
-              decoration: const InputDecoration(labelText: "Reminder Note"),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {},
-              child: const Text("Save Reminder"),
-            ),
-          ],
+        child: ValueListenableBuilder(
+          valueListenable: EventStorage.events,
+          builder: (context, events, _) {
+            final now = DateTime.now();
+            final reminders = events.where((e) => e.date.isAfter(now)).toList();
+
+            if (reminders.isEmpty) {
+              return const Center(child: Text('Belum Ada Pengingat'));
+            }
+
+            return ListView.builder(
+              itemCount: reminders.length,
+              itemBuilder: (context, index) {
+                final e = reminders[index];
+                return Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.notifications),
+                    title: Text('Siapkan hadiah untuk ${e.title}'),
+                    subtitle: Text(e.date.toString().split(' ')[0]),
+                  ),
+                );
+              },
+            );
+          },
         ),
       ),
     );

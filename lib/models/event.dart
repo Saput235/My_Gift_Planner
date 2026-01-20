@@ -1,15 +1,7 @@
 class EventModel {
-  String title;
-  String date;
-  String category;
-  String? personName;
-  String? budget;
+  final String title;
+  final DateTime date;
+  final String gift;
 
-  EventModel({
-    required this.title,
-    required this.date,
-    required this.category,
-    this.personName,
-    this.budget,
-  });
+  EventModel({required this.title, required this.date, required this.gift});
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../models/event.dart';
+import '../data/event_storage.dart';
 
 class AddEventPage extends StatefulWidget {
   const AddEventPage({super.key});
@@ -8,36 +10,61 @@ class AddEventPage extends StatefulWidget {
 }
 
 class _AddEventPageState extends State<AddEventPage> {
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController dateController = TextEditingController();
-  final TextEditingController giftController = TextEditingController();
+  final titleController = TextEditingController();
+  final dateController = TextEditingController();
+  final giftController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Add Event")),
+      appBar: AppBar(title: const Text('Tambah Acara')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: "Event Name"),
+              controller: titleController,
+              decoration: const InputDecoration(labelText: 'Nama Acara'),
             ),
-            const SizedBox(height: 12),
             TextField(
               controller: dateController,
-              decoration: const InputDecoration(labelText: "Event Date"),
+              decoration: const InputDecoration(
+                labelText: 'Tanggal (yyyy-mm-dd)',
+              ),
             ),
-            const SizedBox(height: 12),
             TextField(
               controller: giftController,
-              decoration: const InputDecoration(labelText: "Gift Idea"),
+              decoration: const InputDecoration(labelText: 'Ide Hadiah'),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {},
-              child: const Text("Submit"),
+              onPressed: () {
+                if (titleController.text.isEmpty ||
+                    dateController.text.isEmpty ||
+                    giftController.text.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Semua Kolom Wajib di Isi')),
+                  );
+                  return;
+                }
+
+                final event = EventModel(
+                  title: titleController.text,
+                  date: DateTime.parse(dateController.text),
+                  gift: giftController.text,
+                );
+
+                EventStorage.addEvent(event);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Acara Berhasil di Simpan')),
+                );
+
+                titleController.clear();
+                dateController.clear();
+                giftController.clear();
+              },
+              child: const Text('Simpan Acara'),
             ),
           ],
         ),
